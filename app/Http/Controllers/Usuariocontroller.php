@@ -85,7 +85,38 @@ class UsuarioController extends Controller
 
     public function destroy($id)
     {
-        User::find($id)->delete();
-        return redirect()->route('usuarios.index');
+        $usuario = User::find($id);
+    
+        if (!$usuario) {
+            return redirect()->route('usuarios.index')->with('error', '❌ El usuario no existe.');
+        }
+    
+        // Verificar si el usuario tiene préstamos activos (usando DB::table)
+        $tienePrestamos = DB::table('prestamos')
+            ->where('usuario_id', $id)
+            ->whereIn('estado', ['pendiente', 'aprobado'])
+            ->exists();
+    
+        // Verificar si el usuario es encargado de algún equipo (usando DB::table)
+        $esEncargado = DB::table('equipos')
+            ->where('encargado_id', $id)
+            ->exists();
+    
+        if ($tienePrestamos) {
+            return redirect()->route('usuarios.index')->with('error', '⚠️ No puedes eliminar este usuario porque tiene préstamos activos.');
+        }
+    
+        if ($esEncargado) {
+            return redirect()->route('usuarios.index')->with('error', '⚠️ No puedes eliminar este usuario porque es encargado de un equipo.');
+        }
+    
+        // Si no tiene préstamos ni es encargado, eliminar el usuario
+        $usuario->delete();
+    
+        return redirect()->route('usuarios.index')->with('success', '✅ Usuario eliminado correctamente.');
     }
+    
+
+
+
 }
