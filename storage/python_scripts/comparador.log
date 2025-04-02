@@ -1,0 +1,8 @@
+2024-05-16 15:51:07,888 INFO:Estableciendo conexión con la base de datos MySQL
+2024-05-16 15:51:07,892 INFO:Ejecutando consulta SQL: SELECT id, imagen FROM equipos
+2024-05-16 15:51:07,893 DEBUG:Resultados obtenidos de la consulta: [(9, '20240506001810.jpg'), (10, '20240506002650.jpg'), (11, '20240506002700.jpg'), (12, '20240506002710.jpg'), (13, '20240506005006.jpg'), (14, None), (15, None), (16, None), (17, '20240506004849.jpg'), (18, None), (19, '20240506004858.jpg'), (20, '20240506004907.jpg'), (21, '20240506004917.jpg'), (22, '20240506004925.jpg'), (30, '20240506005509.jpg')]
+2024-05-16 15:51:07,893 DEBUG:Cargando imagen desde C:/xampp/htdocs/pagina_iea/storage/python_scripts/imagenguardada.jpeg
+2024-05-16 15:51:07,894 DEBUG:Imagen cargada y preprocesada con forma (1, 224, 224, 3)
+2024-05-16 15:51:07,894 INFO:Cargando modelo VGG16 preentrenado
+2024-05-16 15:51:08,192 INFO:Obteniendo características de la imagen guardada
+2024-05-16 15:51:08,567 ERROR:Error inesperado: 'charmap' codec can't encode characters in position 19-38: character maps to <undefined>
