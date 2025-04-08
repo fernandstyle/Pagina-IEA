@@ -5,28 +5,43 @@
     <div class="section-header">
         <h3 class="page__heading">GESTION DE USUARIOS</h3>
     </div>
+    <form method="GET" action="{{ route('usuarios.index') }}" class="form-inline mb-3">
+    <div class="form-group mr-2">
+        <input type="text" name="search" class="form-control" placeholder="Buscar usuario..." value="{{ request('search') }}">
+    </div>
+    <div class="form-group mr-2">
+        <select name="role" class="form-control">
+            <option value="">-- Todos los roles --</option>
+            @foreach($roles as $role)
+                <option value="{{ $role }}" {{ request('role') == $role ? 'selected' : '' }}>{{ $role }}</option>
+            @endforeach
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary mr-2">Buscar</button>
+    <a href="{{ route('usuarios.index') }}" class="btn btn-secondary">Limpiar</a>
+</form>
     <div class="section-body">
         <div class="row">
             <div class="col-lg-12">
                 <div class="card">
                     <div class="table-responsive" style="padding: 20px;">
                     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-    @endif
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {{ session('error') }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    @endif
 
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-    @endif
+                    @if(session('success'))
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ session('success') }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    @endif
 
                     
                         @can('crear-user')
@@ -79,6 +94,9 @@
             </div>
         </div>
     </div>
+    <div class="pagination justify-content-end">
+    {!! $usuarios->appends(request()->query())->links() !!}
+</div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

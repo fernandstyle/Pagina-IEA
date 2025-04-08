@@ -23,15 +23,12 @@ class PrestamoController extends Controller
 
         if ($request->has('search')) {
             $searchTerm = $request->search;
-            // Buscar por nombre o por placa
             $query->where('nombre', 'like', '%' . $searchTerm . '%')
                   ->orWhere('placa', 'like', '%' . $searchTerm . '%');
         }
 
-        // Paginar los resultados
         $equipos = $query->paginate(15);
 
-        // Obtener todos los préstamos
         $prestamos = Prestamo::with('user', 'equipo')->get();
 
         return view('prestamos.index', compact('prestamos', 'equipos'));
@@ -39,7 +36,6 @@ class PrestamoController extends Controller
 
     public function verificarPrestamos()
     {
-        // Obtener todos los préstamos pendientes
         $prestamosPendientes = Prestamo::where('estado', 'pendiente')->with('user', 'equipo')->get();
 
         return view('prestamos.verificar_prestamos', compact('prestamosPendientes'));
@@ -81,7 +77,6 @@ class PrestamoController extends Controller
 
     public function store(Request $request)
     {
-        // Definir las reglas de validación
         $rules = [
             'equipo_id' => 'required|exists:equipos,id',
         ];
@@ -105,7 +100,6 @@ class PrestamoController extends Controller
             return redirect()->back()->with('error', '⚠️ El equipo "' . $equipo->nombre . '" ya está en préstamo. Por favor, elige otro equipo.');
         }
 
-        // Crear un nuevo préstamo
         Prestamo::create([
             'usuario_id' => Auth::user()->id,
             'equipo_id' => $request->equipo_id,
@@ -123,11 +117,9 @@ class PrestamoController extends Controller
     {
         $query = Prestamo::with('equipo', 'user');
 
-        // Verificar si se proporciona un término de búsqueda
         if ($request->has('search')) {
             $searchTerm = $request->input('search');
 
-            // Buscar en los campos usuario, equipo y estado
             $query->whereHas('user', function($q) use ($searchTerm) {
                 $q->where('name', 'like', '%' . $searchTerm . '%')
                   ->orWhere('email', 'like', '%' . $searchTerm . '%');
@@ -139,7 +131,6 @@ class PrestamoController extends Controller
               ->orWhere('observaciones_finales', 'like', '%' . $searchTerm . '%');
         }
 
-        // Paginar los resultados
         $prestamos = $query->paginate(15);
 
         return view('prestamos.historial', compact('prestamos'));
@@ -147,7 +138,6 @@ class PrestamoController extends Controller
 
     public function pendientesDevolucion()
     {
-        // Obtener todos los préstamos pendientes de devolución
         $prestamos = Prestamo::where('estado', 'aprobado')->with('equipo')->get();
 
         return view('prestamos.pendientes_devolucion', compact('prestamos'));
@@ -155,29 +145,25 @@ class PrestamoController extends Controller
 
     public function devolver(Request $request, Prestamo $prestamo)
     {
-        // Validar la entrada
         $request->validate([
             'observaciones_finales' => 'nullable|string|max:255',
         ]);
 
-        // Asignar un espacio si las observaciones finales son nulas o están vacías
         $observacionesFinales = $request->input('observaciones_finales', ' ');
         if (trim($observacionesFinales) === '') {
             $observacionesFinales = ' ';
         }
 
-        // Marcar el préstamo como devuelto y guardar las observaciones finales
         $prestamo->update([
             'estado' => 'devuelto',
-            'fecha_fin' => Carbon::now(), // Actualizar la fecha de fin al día actual
+            'fecha_fin' => Carbon::now(), 
             'observaciones_finales' => $observacionesFinales,
         ]);
-        // 👉 Cambiar el estado del equipo a "En préstamo"
+        
         $prestamo->equipo->update([
             'estado_id' => Estado::where('nombre', 'En uso')->first()->id
         ]);
 
-        // Redireccionar a la página de préstamos pendientes de devolución con un mensaje de éxito
         return redirect()->route('prestamos.pendientes_devolucion')->with('success', 'Préstamo devuelto correctamente.');
     }
 
@@ -185,7 +171,6 @@ class PrestamoController extends Controller
     {
         $equipo = Equipo::findOrFail($id);
 
-        // Actualizar todos los registros relacionados en prestamos para desvincular el equipo
         Prestamo::where('equipo_id', $id)->update(['equipo_id' => null]);
 
         $equipo->delete();

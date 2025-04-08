@@ -20,10 +20,30 @@ class UsuarioController extends Controller
     }
 
     public function index(Request $request)
-    {
-        $usuarios = User::paginate(5);
-        return view('usuarios.index', compact('usuarios'));
+{
+    $query = User::query();
+
+    if ($request->has('search')) {
+        $search = $request->input('search');
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%$search%")
+              ->orWhere('email', 'like', "%$search%");
+        });
     }
+
+    if ($request->has('role') && $request->input('role') != '') {
+        $role = $request->input('role');
+        $query->whereHas('roles', function ($q) use ($role) {
+            $q->where('name', $role);
+        });
+    }
+
+    $usuarios = $query->paginate(5);
+    $roles = Role::pluck('name', 'name');
+
+    return view('usuarios.index', compact('usuarios', 'roles'));
+}
+
 
     public function create()
     {
@@ -91,13 +111,11 @@ class UsuarioController extends Controller
             return redirect()->route('usuarios.index')->with('error', '❌ El usuario no existe.');
         }
     
-        // Verificar si el usuario tiene préstamos activos (usando DB::table)
         $tienePrestamos = DB::table('prestamos')
             ->where('usuario_id', $id)
             ->whereIn('estado', ['pendiente', 'aprobado'])
             ->exists();
     
-        // Verificar si el usuario es encargado de algún equipo (usando DB::table)
         $esEncargado = DB::table('equipos')
             ->where('encargado_id', $id)
             ->exists();
@@ -110,7 +128,6 @@ class UsuarioController extends Controller
             return redirect()->route('usuarios.index')->with('error', '⚠️ No puedes eliminar este usuario porque es encargado de un equipo.');
         }
     
-        // Si no tiene préstamos ni es encargado, eliminar el usuario
         $usuario->delete();
     
         return redirect()->route('usuarios.index')->with('success', '✅ Usuario eliminado correctamente.');

@@ -10,23 +10,20 @@
                 <div class="col-lg-12">
                     <div class="card">
                         <div class="card-body">
-                            <!-- Mostrar formulario de búsqueda -->
-                            <form action="{{ route('busquedas.index') }}" method="GET" class="mb-3">
+                            
+                        <form action="{{ route('busquedas.index') }}" method="GET" class="mb-3">
                                 <div class="form-group">
                                     <input type="text" name="search" class="form-control" placeholder="BUSCAR EQUIPOS /// BUSCAR CODIGO PLACA">
                                 </div>
                                 <button type="submit" class="btn btn-primary">Buscar</button>
                             </form>
 
-                            <!-- Mostrar formulario de búsqueda de imagen -->
                             <form action="{{ route('busquedas.store') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <div class="mt-5 mx-7 flex items-center">
-                                    <!-- Para ver la imagen seleccionada -->
                                     <div class="mr-2">
                                         <img id="imagenSeleccionada" style="max-height: 300px;">
                                     </div>
-                                    <!-- Selector de imágenes -->
                                     <div class="flex items-center justify-center" id="selectorImagen">
                                         <label class="flex flex-col border-4 border-dashed w-full h-32 hover:bg-gray-100 hover:border-purple-300 group">
                                             <div class="flex flex-col items-center justify-center pt-7">
@@ -39,11 +36,9 @@
                                         </label>
                                     </div>
                                 </div>
-                                <!-- Botón para buscar por imagen -->
                                 <button id="botonBuscar" type="submit" class="btn btn-primary">Buscar por imagen</button>
                             </form>
 
-                            <!-- Mostrar lista de equipos solo si hay una búsqueda -->
                             @if($searchPerformed && $equipos !== null && $equipos->count() > 0)
                                 <h2>Lista de Equipos</h2>
                                 <table class="table table-striped mt-2">

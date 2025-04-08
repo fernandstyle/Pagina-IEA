@@ -10,6 +10,16 @@
             <div class="col-lg-12">
                 <div class="card">
                     <div class="table-responsive" style="padding: 20px;">
+                        @if(session('error'))
+                            <div class="alert alert-danger">
+                                {{ session('error') }}
+                            </div>
+                        @endif
+                        @if(session('success'))
+                            <div class="alert alert-success">
+                                {{ session('success') }}
+                            </div>
+                            @endif
                         @can('crear-rol')
                         <a class="btn btn-warning" href="{{ route('roles.create') }}">Nuevo</a>
                         @endcan
@@ -34,30 +44,42 @@
                                         <a class="btn btn-primary" href="{{ route('roles.edit', $role->id) }}">Editar</a>
                                         @endcan
                                         @can('borrar-rol')
-                                        {!! Form::open(['method' => 'DELETE', 'route' => ['roles.destroy', $role->id], 'style' => 'display:inline']) !!}
-                                        {!! Form::submit('Borrar', ['class' => 'btn btn-danger']) !!}
-                                        {!! Form::close() !!}
+                                        <form id="delete-role-form-{{ $role->id }}" method="POST" action="{{ route('roles.destroy', $role->id) }}" style="display: inline;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" class="btn btn-danger" onclick="confirmDeleteRole('{{ $role->id }}')">Borrar</button>
+                                        </form>
                                         @endcan
                                     </td>
                                 </tr>
                                 @endforeach
                             </tbody>
                         </table>
-                        @if(session('error'))
-                            <div class="alert alert-danger">
-                                {{ session('error') }}
-                            </div>
-                        @endif
-
-                        @if(session('success'))
-                            <div class="alert alert-success">
-                                {{ session('success') }}
-                            </div>
-                        @endif
+                        
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function confirmDeleteRole(id) {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: 'Una vez eliminado, no podrás recuperar este rol.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar',
+            dangerMode: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('delete-role-form-' + id).submit();
+            } else {
+                Swal.fire('Tu rol está a salvo.');
+            }
+        });
+    }
+</script>
 @endsection

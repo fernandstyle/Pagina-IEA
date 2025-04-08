@@ -20,11 +20,10 @@ class UbicacionController extends Controller
         return view('ubicacion.index', compact('predios'));
     }
 
-    // Quitar si causa errores, funciona lo de arriba sin impresión en equipos
     public function equipos()
     {
         $predios = Predio::with('edificios.pisos.ambientes.equipos')->get();
-        dd($predios); // Agrega esta línea para depurar y verificar los datos
+        dd($predios); 
         return view('equipos.index', compact('predios'));
     }
 }

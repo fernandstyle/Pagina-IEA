@@ -10,7 +10,6 @@
             <div class="col-lg-12">
                 <div class="card">
                     <div class="table-responsive" style="padding: 20px;">
-                        <!-- Formulario de búsqueda -->
                         <form action="{{ route('prestamos.historial') }}" method="GET" class="mb-3">
                             <div class="form-group">
                                 <input type="text" name="search" class="form-control" placeholder="Buscar por usuario, equipo, estado, observaciones" value="{{ request()->input('search') }}">
@@ -18,12 +17,11 @@
                             <button type="submit" class="btn btn-primary">Buscar</button>
                         </form>
 
-                        <!-- Tabla de resultados -->
                         <div class="table-responsive" style="padding: 20px;">
                             <table class="table table-striped mt-2">
                                 <thead style="background-color:#6777ef">
                                     <tr>
-                                        <th class="border px-14 py-1" style="color:#fff;">#</th> <!-- Columna para el número de préstamo -->
+                                        <th class="border px-14 py-1" style="color:#fff;">#</th> 
                                         <th class="border px-14 py-1" style="color:#fff;">Usuario</th>
                                         <th class="border px-14 py-1" style="color:#fff;">Email</th>
                                         <th class="border px-14 py-1" style="color:#fff;">Equipo</th>
@@ -42,7 +40,7 @@
                                 @foreach($prestamos as $prestamo)
                                     @if($prestamo->estado == 'aprobado' || $prestamo->estado == 'rechazado' || $prestamo->estado == 'devuelto')
                                         <tr>
-                                            <td class="border px-14 py-1">{{ $counter++ }}</td> <!-- Incrementar el contador en cada iteración -->
+                                            <td class="border px-14 py-1">{{ $counter++ }}</td> 
                                             <td class="border px-14 py-1">{{ $prestamo->user->name }}</td>
                                             <td class="border px-14 py-1">{{ $prestamo->user->email }}</td>
                                             <td class="border px-14 py-1">{{ $prestamo->equipo->nombre }}</td>
@@ -67,7 +65,6 @@
                             </table>
                         </div>
 
-                        <!-- Paginación -->
                         <div class="pagination justify-content-end">
                             {{ $prestamos->links() }}
                         </div>

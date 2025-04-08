@@ -95,29 +95,27 @@
                                 </div>
                             </div>
 
-                            <!-- Div para mostrar sugerencias de búsqueda -->
                             <div id="encargado-suggestions" style="display: none; background-color: #fff; border: 1px solid #ccc; max-height: 200px; overflow-y: auto;"></div>
                             <div class="table-responsive" style="padding: 20px;"> 
-                    <!-- Contenedor para la vista previa de las imágenes -->
-                    <div class="grid grid-cols-1 mt-5 mx-7" id="vista-previa-imagenes">
-                    </div>
+                            <div class="grid grid-cols-1 mt-5 mx-7" id="vista-previa-imagenes">
+                            </div>
 
-                    <div class="col-xs-12 col-sm-12 col-lg-6 d-flex align-items-center justify-content-center">
-                        <div class="grid grid-cols-1 mt-5 mx-7">
-                            <label class="uppercase md:text-sm text-xs text-gray-500 text-light font-semibold mb-1">Subir Imágenes</label>
-                                <div class='flex items-center justify-center w-full'>
-                                    <label class='flex flex-col border-4 border-dashed w-full h-32 hover:bg-gray-100 hover:border-purple-300 group'>
-                                        <div class='flex flex-col items-center justify-center pt-7'>
-                                             <svg class="w-10 h-10 text-purple-400 group-hover:text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                            <p class='text-sm text-gray-400 group-hover:text-purple-600 pt-1 tracking-wider'>Selecciona múltiples imágenes</p>
-                                            </div>
-                                             <input name="imagenes[]" id="imagenes" type='file' multiple class="hidden" />
-                                    </label>
+                            <div class="col-xs-12 col-sm-12 col-lg-6 d-flex align-items-center justify-content-center">
+                                <div class="grid grid-cols-1 mt-5 mx-7">
+                                    <label class="uppercase md:text-sm text-xs text-gray-500 text-light font-semibold mb-1">Subir Imágenes</label>
+                                        <div class='flex items-center justify-center w-full'>
+                                            <label class='flex flex-col border-4 border-dashed w-full h-32 hover:bg-gray-100 hover:border-purple-300 group'>
+                                                <div class='flex flex-col items-center justify-center pt-7'>
+                                                    <svg class="w-10 h-10 text-purple-400 group-hover:text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                                    <p class='text-sm text-gray-400 group-hover:text-purple-600 pt-1 tracking-wider'>Selecciona múltiples imágenes</p>
+                                                    </div>
+                                                    <input name="imagenes[]" id="imagenes" type='file' multiple class="hidden" />
+                                            </label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                                
+                                        
                             </div>
                             <button type="submit" class="btn btn-primary">Guardar</button>
                         </form>
@@ -128,7 +126,7 @@
         </div>
     </div>
 </section>
-<!-- Script para ver las imágenes antes de CREAR UN NUEVO PRODUCTO -->
+<!-- Script para ver las imágenes antes de CREAR UN NUEVO EQUIPO -->
 <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script> 
 <script>
     $(document).ready(function(e) {
@@ -195,9 +193,9 @@ $(document).ready(function() {
         var docenteName = $(this).data('name');
         var docenteId = $(this).data('id');
 
-        $('#encargado_nombre').val(docenteName);  // Llenar el input con el nombre
-        $('#encargado_id').val(docenteId);  // Guardar el ID del docente en el campo oculto
-        $('#encargado-suggestions').hide();  // Ocultar las sugerencias
+        $('#encargado_nombre').val(docenteName);  
+        $('#encargado_id').val(docenteId);  
+        $('#encargado-suggestions').hide();  
     });
 
     // Cerrar las sugerencias cuando se hace clic fuera

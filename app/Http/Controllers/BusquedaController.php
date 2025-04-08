@@ -13,15 +13,12 @@ class BusquedaController extends Controller
     {
         $query = Equipo::query();
 
-        // Verificar si se proporciona un término de búsqueda
         if ($request->filled('search')) {
             $searchTerm = $request->search;
-            // Buscar por nombre o por placa
             $query->where('nombre', 'like', '%' . $searchTerm . '%')
                   ->orWhere('placa', 'like', '%' . $searchTerm . '%');
         }
 
-        // Verificar si se han encontrado equipos a través de la búsqueda por imagen
         if ($request->filled('equipos')) {
             $equiposIds = explode(',', $request->equipos);
             $query->whereIn('id', $equiposIds);
@@ -37,15 +34,13 @@ class BusquedaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'imagen' => 'required|image|mimes:jpeg,jpg', // Validación de imagen requerida
+            'imagen' => 'required|image|mimes:jpeg,jpg', 
         ]);
 
-        // Procesar la imagen
         if ($request->hasFile('imagen')) {
             $imagen = $request->file('imagen');
             $extension = $imagen->getClientOriginalExtension();
             if (!in_array($extension, ['jpg', 'jpeg'])) {
-                // Manejo de error si la extensión no es .jpg o .jpeg
                 return redirect()->back()->with('error', 'La imagen debe tener extensión .jpg o .jpeg.');
             }
 
@@ -91,11 +86,10 @@ class BusquedaController extends Controller
                     );
                 }
             } else {
-                $equiposCompletos = collect(); // Inicializar como una colección vacía
+                $equiposCompletos = collect(); 
             }
         }
 
-        // Si no se proporciona una imagen o no se encuentran equipos, redirigir de vuelta con un mensaje de error
         return view('busquedas.index', ['equipos' => $equiposCompletos ?? null, 'searchPerformed' => true])
             ->with('search', $request->search);
     }

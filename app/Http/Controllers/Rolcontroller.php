@@ -18,11 +18,6 @@ class RolController extends Controller
         $this->middleware('permission:borrar-rol', ['only' => ['destroy']]);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $roles = Role::paginate(5);
@@ -35,18 +30,6 @@ class RolController extends Controller
         return view('roles.crear', compact('permission'));
     }
 
-    /*public function store(Request $request)
-    {
-        $this->validate($request, [
-            'name' => 'required',
-            'permission' => 'required'
-        ]);
-
-        $role = Role::create(['name' => $request->input('name')]);
-        $role->syncPermissions($request->input('permission'));
-
-        return redirect()->route('roles.index');
-    }*/
     public function store(Request $request)
     {
         $this->validate($request, [
@@ -60,11 +43,6 @@ class RolController extends Controller
         }
 
         return redirect()->route('roles.index');
-    }
-
-    public function show($id)
-    {
-        //
     }
 
     public function edit($id)
@@ -89,7 +67,6 @@ class RolController extends Controller
         $role = Role::find($id);
         $role->name = $request->input('name');
         $role->save();
-        //$role->syncPermissions($request->input('permission'));
         if ($request->has('permission')) {
             $role->syncPermissions($request->input('permission'));
         }
@@ -104,17 +81,15 @@ class RolController extends Controller
             return redirect()->route('roles.index')->with('error', 'Rol no encontrado.');
         }
 
-        // Verificar si hay usuarios con este rol
         $usuariosConRol = DB::table('model_has_roles')->where('role_id', $id)->count();
 
         if ($usuariosConRol > 0) {
-            return redirect()->route('roles.index')->with('error', 'No se puede eliminar el rol porque hay usuarios asignados a él.');
+            return redirect()->route('roles.index')->with('error', '⚠️ No se puede eliminar el rol porque hay usuarios asignados a él.');
         }
 
-        // Si no hay usuarios con este rol, eliminarlo
         $role->delete();
 
-        return redirect()->route('roles.index')->with('success', 'Rol eliminado correctamente.');
+        return redirect()->route('roles.index')->with('success', '✅ Rol eliminado correctamente.');
     }
 
     protected function redirectPath()

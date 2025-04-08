@@ -27,10 +27,8 @@ class EquipoController extends Controller
 
     public function index(Request $request)
 {
-    // Inicializamos la consulta con las relaciones necesarias
-    $query = Equipo::with('imagenes', 'ambiente.piso.edificio', 'situacion', 'encargado');  // Cargamos las relaciones de situación y encargado
+    $query = Equipo::with('imagenes', 'ambiente.piso.edificio', 'situacion', 'encargado'); 
 
-    // Verificar si se proporciona un término de búsqueda
     if ($request->filled('search')) {
         $searchTerm = $request->search;
         $query->where(function ($q) use ($searchTerm) {
@@ -39,22 +37,17 @@ class EquipoController extends Controller
         });
     }
 
-    // Verificar si se han encontrado equipos a través de la búsqueda por imagen
     if ($request->filled('equipos')) {
         $equiposIds = explode(',', $request->equipos);
         $query->whereIn('id', $equiposIds);
     }
-
-    // Obtener los equipos paginados
+    
     $equipos = $query->paginate(10);
 
-    // Convertir los resultados a colección antes de aplicar map()
     $ambienteIds = collect($equipos->items())->pluck('ambiente_id')->unique()->toArray();
 
-    // Obtener los ambientes relacionados
     $ambientes = Ambiente::whereIn('id', $ambienteIds)->get();
 
-    // Variable para saber si se realizó una búsqueda
     $searchPerformed = $request->filled('search') || $request->filled('equipos');
 
     return view('equipos.index', compact('equipos', 'ambientes', 'searchPerformed'));
@@ -74,8 +67,8 @@ class EquipoController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'placa' => 'nullable|string|max:255', // No obligatorio
-            'nombre' => 'required|string|max:255', // Obligatorio
+            'placa' => 'required|unique:equipos,placa', 
+            'nombre' => 'required|string|max:255', 
             'ambiente_id' => 'nullable|exists:ambientes,id',
             'estado_id' => 'nullable|exists:estados,id',
             'imagenes.*' => 'nullable|image|mimes:jpeg,jpg',
@@ -85,9 +78,11 @@ class EquipoController extends Controller
             'placa_anterior' => 'nullable|string',
 
             'situacion_id' => 'nullable|exists:situaciones,id',
-            'encargado_id' => 'nullable|exists:users,id', // Asegurarse de que el ID sea válido
+            'encargado_id' => 'nullable|exists:users,id', 
         ],[
             'nombre.required' => 'El campo Nombre del equipo es obligatorio.',
+            'placa.required' => 'El campo Placa es obligatorio.',
+            'placa.unique' => 'Ya existe un equipo con esa placa.',
         ]);
 
 
@@ -105,7 +100,7 @@ class EquipoController extends Controller
         $equipo->ambiente_id = $request->ambiente_id;
         $equipo->estado_id = $request->estado_id;
         $equipo->situacion_id = $request->situacion_id;
-        $equipo->encargado_id = $request->encargado_id; // Guardar el ID del encargado
+        $equipo->encargado_id = $request->encargado_id; 
 
         if ($request->filled('ambiente_id')) {
             $ambiente = Ambiente::find($request->ambiente_id);
@@ -168,7 +163,7 @@ class EquipoController extends Controller
             'placa_anterior' => 'nullable|string',
 
             'situacion_id' => 'nullable|exists:situaciones,id',
-            'encargado_id' => 'nullable|exists:users,id', // Asegurarse de que el ID sea válido
+            'encargado_id' => 'nullable|exists:users,id', 
         ]);
 
         if ($validator->fails()) {
@@ -223,11 +218,26 @@ class EquipoController extends Controller
     public function destroy($id)
     {
         $equipo = Equipo::findOrFail($id);
-        Prestamo::where('equipo_id', $id)->delete();
+
+        $prestamosActivos = Prestamo::where('equipo_id', $id)->exists();
+
+        if ($prestamosActivos) {
+            return redirect()->route('equipos.index')->with('error', '⚠️ No se puede eliminar el equipo porque está en uso.');
+        }
+
+        foreach ($equipo->imagenes as $imagen) {
+            $imagen_path = public_path('imagen/' . $imagen->ruta);
+            if (File::exists($imagen_path)) {
+                File::delete($imagen_path);
+            }
+            $imagen->delete();
+        }
+
         $equipo->delete();
 
-        return redirect()->route('equipos.index')->with('success', 'Equipo eliminado con éxito');
+        return redirect()->route('equipos.index')->with('success', '✅ Equipo eliminado con éxito');
     }
+
 
     public function eliminarImagen($equipo_id, $imagen_id)
     {
@@ -244,14 +254,11 @@ class EquipoController extends Controller
     }
     public function buscarDocente(Request $request)
     {
-        // Asegurarse de que haya un término de búsqueda
         if ($request->has('query')) {
             $query = $request->input('query');
             
-            // Buscar todos los usuarios que coincidan con el término de búsqueda
             $usuarios = User::where('name', 'like', '%' . $query . '%')->get();
 
-            // Retornar los resultados como un JSON
             return response()->json($usuarios);
         }
 

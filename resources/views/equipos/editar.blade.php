@@ -22,10 +22,8 @@
                         </div>
                         @endif
 
-                        <!-- Formulario de Actualización -->
                         {!! Form::model($equipo, ['method' => 'PUT', 'route' => ['equipos.update', $equipo->id], 'enctype' => 'multipart/form-data']) !!}
                         <div class="row">
-                            <!-- Campos del formulario -->
                             <div class="col-xs-12 col-sm-12 col-lg-6">
                                 <div class="form-group">
                                     <label for="nombre">Nombre del equipo:</label>
@@ -62,14 +60,12 @@
                                     {!! Form::select('ambiente_id', $ambientes, $equipoambiente, ['class' => 'form-control']) !!}
                                 </div>
                             </div>
-                            <!-- Estado: -->
                             <div class="col-xs-12 col-sm-12 col-lg-6">
                                 <div class="form-group">
                                     <label for="estado_id">Estado:</label>
                                     {!! Form::select('estado_id', $estados->pluck('nombre', 'id'), $equipo->estado_id, ['class' => 'form-control']) !!}
                                 </div>
                             </div>
-                            <!-- Situación: -->
                             <div class="col-xs-12 col-sm-12 col-lg-6">
                                 <div class="form-group">
                                     <label for="situacion_id">Situación:</label>
@@ -77,7 +73,6 @@
                                 </div>
                             </div>
 
-                            <!-- Encargado: -->
                             <div class="col-xs-12 col-sm-12 col-lg-6">
                                 <div class="form-group">
                                     <label for="encargado_id">Encargado:</label>
@@ -85,8 +80,6 @@
                                 </div>
                             </div>
                             
-                            
-                            <!-- Subir nuevas imágenes -->
                             <div class="col-xs-12 col-sm-12 col-lg-12">
                                 <div class="form-group">
                                     <label for="imagenes">Subir Imágenes:</label>
@@ -95,7 +88,6 @@
                                 </div>
                             </div>
 
-                            <!-- Botón de guardar al final del formulario -->
                             <div class="col-xs-12 col-sm-12 col-lg-12">
                                 <div class="text-center mt-3">
                                     <button type="submit" class="btn btn-primary">Guardar</button>
@@ -104,7 +96,6 @@
                         </div>
                         {!! Form::close() !!}
 
-                        <!-- Previsualización de imágenes existentes con botones de eliminación -->
                         <div class="col-xs-12 col-sm-12 col-lg-12 mt-4">
                             <div class="form-group">
                                 <label>Imágenes existentes:</label>

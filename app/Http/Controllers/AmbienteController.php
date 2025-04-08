@@ -21,18 +21,14 @@ class AmbienteController extends Controller
 
     public function index()
     {       
-        // Recuperar todos los predios
-        $predios = Predio::all();  // Asegúrate de que la clase Predio está importada correctamente
-
-        // Recuperar los ambientes y pisos
+        $predios = Predio::all();
         $ambientes = Ambiente::all();
         $pisos = Piso::whereIn('id', $ambientes->pluck('piso_id'))->get();
 
-        // Pasar predios, ambientes y pisos a la vista
         return view('ubicacion.index', [
             'ambientes' => $ambientes,
             'pisos' => $pisos,
-            'predios' => $predios  // Asegúrate de pasar la variable predios
+            'predios' => $predios 
         ]);
     }
 
@@ -91,10 +87,9 @@ class AmbienteController extends Controller
 
     public function destroy(Ambiente $ambiente)
     {
-        // Verificar si el ambiente tiene equipos asociados
         if ($ambiente->equipos()->count() > 0) {
             return redirect()->route('ubicacion.index')
-                ->with('error', 'No se puede eliminar el ambiente porque aún tiene equipos asignados.');
+                ->with('error', '⚠️ No se puede eliminar el ambiente porque aún tiene equipos asignados.');
         }
 
         $ambiente->delete();
@@ -104,23 +99,19 @@ class AmbienteController extends Controller
     }
     public function migrar($id)
 {
-    // Obtener los datos necesarios, por ejemplo, los ambientes y predios.
     $ambiente = Ambiente::findOrFail($id);
-    $predios = Predio::all(); // O cualquier otro modelo que tengas
-    $edificios = Edificio::where('predio_id', $ambiente->predio_id)->get(); // Filtra por predio
-    $pisos = Piso::where('edificio_id', $ambiente->edificio_id)->get(); // Filtra por edificio
-    $ambientes = Ambiente::all(); // Puedes filtrar si solo necesitas ciertos ambientes
+    $predios = Predio::all();
+    $edificios = Edificio::where('predio_id', $ambiente->predio_id)->get(); 
+    $pisos = Piso::where('edificio_id', $ambiente->edificio_id)->get(); 
+    $ambientes = Ambiente::all();
 
-    // Pasar las variables a la vista
     return view('ambientes.migrar', compact('ambiente', 'predios', 'edificios', 'pisos', 'ambientes'));
 }
 
     public function migrarStore(Request $request, $id)
     {
-        // Obtén el ambiente actual
         $ambiente = Ambiente::findOrFail($id);
 
-        // Validar los datos recibidos (predio, edificio, piso y ambiente de destino)
         $request->validate([
             'predio_id' => 'required|exists:predios,id',
             'edificio_id' => 'required|exists:edificios,id',
@@ -128,14 +119,10 @@ class AmbienteController extends Controller
             'ambiente_id' => 'required|exists:ambientes,id',
         ]);
 
-        // Lógica para migrar los equipos al nuevo ambiente
         $nuevoAmbiente = Ambiente::findOrFail($request->input('ambiente_id'));
 
-        // Aquí puedes realizar la lógica para migrar los equipos
-        // Ejemplo: Migrar equipos del ambiente actual al nuevo ambiente
         $ambiente->equipos()->update(['ambiente_id' => $nuevoAmbiente->id]);
 
-        // Redirigir con un mensaje de éxito
         return redirect()->route('ambientes.index')->with('success', 'Equipos migrados con éxito.');
     }
 
@@ -148,32 +135,29 @@ class AmbienteController extends Controller
         $ambienteActual = Ambiente::findOrFail($id);
         $nuevoAmbiente = Ambiente::findOrFail($request->nuevo_ambiente_id);
 
-        // Migrar equipos al nuevo ambiente
         DB::table('equipos')
             ->where('ambiente_id', $ambienteActual->id)
             ->update(['ambiente_id' => $nuevoAmbiente->id]);
 
         return redirect()->route('ubicacion.index')->with('success', 'Equipos migrados exitosamente.');
     }
-    // Obtener edificios según el predio seleccionado
-public function obtenerEdificios($predio_id)
-{
-    $edificios = Edificio::where('predio_id', $predio_id)->get();
-    return response()->json($edificios);
-}
 
-// Obtener pisos según el edificio seleccionado
-public function obtenerPisos($edificio_id)
-{
-    $pisos = Piso::where('edificio_id', $edificio_id)->get();
-    return response()->json($pisos);
-}
+    public function obtenerEdificios($predio_id)
+    {
+        $edificios = Edificio::where('predio_id', $predio_id)->get();
+        return response()->json($edificios);
+    }
 
-// Obtener ambientes según el piso seleccionado
-public function obtenerAmbientes($piso_id)
-{
-    $ambientes = Ambiente::where('piso_id', $piso_id)->get();
-    return response()->json($ambientes);
-}
+    public function obtenerPisos($edificio_id)
+    {
+        $pisos = Piso::where('edificio_id', $edificio_id)->get();
+        return response()->json($pisos);
+    }
+
+    public function obtenerAmbientes($piso_id)
+    {
+        $ambientes = Ambiente::where('piso_id', $piso_id)->get();
+        return response()->json($ambientes);
+    }
 
 }

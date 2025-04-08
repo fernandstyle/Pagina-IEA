@@ -20,7 +20,6 @@
 
                         <h1>Préstamo de Equipos</h1>
 
-                        <!-- Formulario de búsqueda -->
                         <form action="{{ route('prestamos.index') }}" method="GET" class="mb-3">
                             <div class="form-group">
                                 <input type="text" name="search" class="form-control" placeholder="BUSCAR EQUIPOS /// BUSCAR CÓDIGO PLACA">
@@ -28,7 +27,6 @@
                             <button type="submit" class="btn btn-primary">Buscar</button>
                         </form>
 
-                        <!-- Tabla de Equipos -->
                         <h2>Lista de Equipos</h2>
                         <table class="table table-striped mt-2">
                             <thead style="background-color:#6777ef">
@@ -55,7 +53,7 @@
             @endif
         </td>
         <td class="border px-14 py-1">
-            <!-- Botón para solicitar préstamo solo si está disponible -->
+            
             @if (!$prestamoActivo)
                 <form action="{{ route('prestamos.store') }}" method="POST">
                     @csrf
