@@ -1,4 +1,31 @@
 <!DOCTYPE html>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const body = document.body;
+        const toggleBtn = document.getElementById("toggle-dark");
+
+        if (!toggleBtn) return; // seguridad por si no existe el botón
+
+        // Aplicar tema guardado
+        if (localStorage.getItem("theme") === "dark") {
+            body.classList.add("dark-mode");
+            toggleBtn.innerText = "☀️ Modo día";
+        }
+
+        // Alternar tema
+        toggleBtn.addEventListener("click", function () {
+            body.classList.toggle("dark-mode");
+
+            if (body.classList.contains("dark-mode")) {
+                localStorage.setItem("theme", "dark");
+                toggleBtn.innerText = "☀️ Modo día";
+            } else {
+                localStorage.setItem("theme", "light");
+                toggleBtn.innerText = "🌙 Modo noche";
+            }
+        });
+    });
+</script>
 <html>
 <head>
     <meta charset="UTF-8">
